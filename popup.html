@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quietube</title><link rel="stylesheet" href="popup.css"></head>
+<body>
+  <header><div class="brand"><span class="mark" aria-hidden="true">q.</span><div><h1>quietube</h1><p>A little less noise.</p></div></div><label class="switch" title="Enable Quietube"><input id="enabled" type="checkbox" aria-label="Enable Quietube"><span></span></label></header>
+  <main>
+    <section><h2>Let the video speak.</h2><p class="intro">Real frames. Fewer distractions. Your kind of feed.</p>
+      <label class="field" for="thumbnails">Thumbnails<select id="thumbnails"><option value="frames">Replace with video stills</option><option value="hidden">Hide all thumbnails</option><option value="original">Keep originals</option></select></label>
+      <label class="field" for="frame">Choose a still<select id="frame"><option value="1">First generated frame</option><option value="2">Middle generated frame</option><option value="3">Last generated frame</option></select></label>
+      <p class="hint">YouTube provides three stills, not an exact timestamp. Unavailable stills get a quiet placeholder.</p>
+    </section>
+    <section><div class="eyebrow">MAKE ROOM FOR WHAT MATTERS</div><label class="field" for="home">YouTube home<select id="home"><option value="youtube">Keep YouTube’s feed</option><option value="personal">Replace with My feed</option><option value="hidden">Hide the home feed</option></select></label>
+      <label class="field" for="topics">My topics<textarea id="topics" rows="2" placeholder="e.g. photography, space, cooking"></textarea></label>
+      <p class="hint">My feed ranks videos from pages you browse by title and channel matches. Topic links help you discover more. No external recommendation service.</p>
+      <label class="toggle-row" for="hideRelated"><span>Hide watch-page recommendations</span><input id="hideRelated" type="checkbox"></label>
+      <label class="toggle-row" for="hideShorts"><span>Hide Shorts cards and shelves</span><input id="hideShorts" type="checkbox"></label>
+    </section>
+    <details><summary>Fine-tune your feed <span aria-hidden="true">＋</span></summary><label class="field" for="blockedKeywords">Hide titles containing<textarea id="blockedKeywords" rows="2" placeholder="e.g. shocking, you won’t believe"></textarea></label><label class="field" for="blockedChannels">Hide channels containing<textarea id="blockedChannels" rows="2" placeholder="Channel names or @handles"></textarea></label><p class="hint">Separate entries with commas or new lines. Matches ignore case.</p><button id="clear" type="button">Clear locally collected videos</button></details>
+  </main>
+  <footer><span id="status" role="status" aria-live="polite">Loading settings…</span><span>LOCAL & PRIVATE</span></footer>
+  <script src="shared.js"></script><script src="popup.js"></script>
+</body></html>

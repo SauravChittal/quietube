@@ -1,0 +1,14 @@
+{
+  "manifest_version": 3,
+  "name": "Quietube — a calmer YouTube",
+  "version": "0.1.3",
+  "description": "Replace clickbait thumbnails with video stills, filter distractions, and build a local topic-based home feed.",
+  "permissions": ["storage"],
+  "action": { "default_popup": "popup.html", "default_title": "Quietube settings" },
+  "content_scripts": [{
+    "matches": ["https://www.youtube.com/*"],
+    "js": ["shared.js", "content.js"],
+    "css": ["content.css"],
+    "run_at": "document_idle"
+  }]
+}
