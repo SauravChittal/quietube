@@ -1,46 +1,87 @@
 # Quietube
 
-A small Manifest V3 extension for desktop YouTube in Chrome and Edge. No build step, account, API key, dependencies, or backend.
+Quietube replaces clickbait thumbnails on desktop YouTube with stills from the videos. Keep the familiar home page, clear it for a search-first experience, or build a feed around a few topics you want to explore.
+
+**Chrome and Edge** · Manifest V3 · No build step · No API key
+
+[Install](#install) · [Try My feed](#try-my-feed) · [Privacy](#privacy) · [Contributing](#contributing)
+
+<img align="right" src="docs/settings.png" width="255" alt="Quietube settings showing the default middle still and YouTube home feed">
 
 ## Install
 
-1. Open `chrome://extensions` (or `edge://extensions`).
-2. Enable **Developer mode**.
-3. Clone this repository or download and extract its ZIP. Click **Load unpacked** and select the folder containing `manifest.json`.
-4. Refresh any YouTube tabs that were already open, then pin Quietube from your browser’s extensions menu.
-5. Open its popup to change settings. Changes apply to open YouTube tabs automatically.
+1. Select **Code → Download ZIP** on GitHub. Extract the archive and keep the folder somewhere permanent.
+2. Open `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+3. Turn on **Developer mode**, click **Load unpacked**, and choose the extracted folder containing `manifest.json`.
+4. Refresh any open YouTube tabs. Pin Quietube from the browser’s Extensions menu to keep the controls handy.
 
-## Features
+Quietube starts with the middle still selected. Open the popup to try the first or last still, hide thumbnails, or restore the original artwork. Changes save automatically.
 
-- **Thumbnail replacement:** Uses YouTube’s first, middle, or last generated still instead of the creator’s uploaded artwork. These are three predefined images, not arbitrary timestamps. Tries a smaller still if the larger one is unavailable, then shows a neutral placeholder. You can also hide thumbnails or keep originals.
-- **Home modes:** Keep YouTube’s home feed, hide it, or replace it with **My feed**.
-- **My feed:** Keeps up to 300 video records from cards loaded on YouTube pages while Quietube is enabled. Matches your topics against titles and channel names, applies your filters, then shows up to 24 results. Titles count twice as much as channel names; newer collected items break ties. Blank topics show the collected pool without topic filtering. Topic chips open ordinary YouTube searches so you can discover and collect matching videos. This does not fetch an independent catalog or use AI recommendations.
-- **Filters:** Hide Shorts cards/shelves, watch-page recommendations, titles containing specified phrases, and channels whose names contain specified text. Filters work on home, search, and supported video cards. Entries are case-insensitive substrings separated by commas or new lines.
-- **Surprise me** draws a video from My feed. **Blind pick** lets you choose between two channels before revealing the title when at least two channels match.
-- **Pause:** Turning Quietube off restores the page and stops collecting video cards. Data already collected remains until you clear it or uninstall.
+## Try My feed
 
-## Privacy and permissions
+Choose **YouTube home → Replace with My feed** and enter `astronomy, photography` under **My topics**. Click a topic to search YouTube, browse a few results, then return home. Quietube uses the video cards that loaded as you browsed, so you can populate the feed without playing anything.
 
-The only requested API permission is `storage`. The content script runs only on `https://www.youtube.com/*`. Settings and collected records (video ID, title, channel label, whether it is a Short, and time collected) use `chrome.storage.local`, not sync storage. Quietube does not record playback, upload data, add analytics, or contact a recommendation service. Replacement images load directly from YouTube’s `i.ytimg.com` image host. Ordinary YouTube page and search requests still go to YouTube.
+- **Surprise me** draws one matching video. Choose **Draw again** to cycle through the rest before any repeats.
+- **Blind pick** hides the grid and offers two channel names. Choose one to reveal the title, then open the video or deal again. This appears when at least two named channels match.
+- **Fine-tune your feed** hides titles or channels containing phrases you specify. Separate phrases with commas or new lines. Matching ignores case.
 
-Use **Fine-tune your feed → Clear locally collected videos** to erase the pool across open tabs. Cards already processed in those tabs are not immediately collected again; newly encountered cards can be collected. Turn Quietube off first if you want collection to remain stopped.
+<br clear="right">
 
-## Limits
+You can also hide Shorts shelves and cards, hide watch-page recommendations, or choose **Hide the home feed** to start with a blank page. The switch at the top of the popup pauses Quietube.
 
-This extension changes what your browser displays. It does not change your account’s server-side recommendations. My feed relies on the video cards YouTube has loaded, so its initial pool may be small and influenced by YouTube’s existing feed. Browse a topic search or subscriptions to diversify it. Hiding the home grid can stop YouTube from loading additional home cards, which is intentional; My feed is not an infinite feed.
+### How videos are ranked
 
-YouTube’s generated-frame URLs are undocumented and can be low resolution or unavailable, especially for live/upcoming videos. A still can also contain clickbait text that is part of the video itself. DOM selectors can need updates when YouTube changes its layouts. Supported surfaces are the desktop homepage, search results, subscriptions cards, and watch-page sidebar; mobile YouTube, player end screens, and the Shorts player are outside this first version. Shorts filtering hides cards rather than blocking direct navigation to a Short. Channel filters use rendered channel labels, so handles match only when YouTube displays them.
+Quietube stores up to 300 recently collected videos and shows up to 24 matches. Each topic adds two points for a title match and one for a channel match. With the topics above, the results might look like this.
 
-## Verify
+| Video title | Channel | Score |
+| --- | --- | ---: |
+| Night sky photography | Astronomy Club | 3 |
+| Astronomy for beginners | Field Notes | 2 |
+| Choosing a tripod | Photography Lab | 1 |
 
-JavaScript syntax: `node --check shared.js`, `node --check content.js`, `node --check popup.js`.
+More recently collected videos win ties. Leave **My topics** blank to browse the collection in recency order. Your keyword, channel, and Shorts filters apply to both the grid and the two pickers.
 
-The integration test uses Python Playwright and an installed Chrome executable. It runs against representative YouTube markup with a mocked extension-storage API; it does not log into YouTube:
+## Privacy
+
+Quietube runs on `https://www.youtube.com/*` and requests the `storage` permission. While enabled, it saves settings and video card metadata locally in your browser profile, including when you keep YouTube’s own home feed. Each record includes the video ID, title, displayed channel name, Shorts flag, and collection time.
+
+Replacement images load from YouTube’s `i.ytimg.com` host. Topic links open regular YouTube searches. Quietube has no analytics, playback tracking, or external recommendation service.
+
+To erase the collection and keep it empty, pause Quietube and choose **Fine-tune your feed → Clear locally collected videos**.
+
+## Troubleshooting
+
+| Symptom | What to try |
+| --- | --- |
+| My feed is empty | Browse a topic search or your subscriptions, then return home. Check your filters if the grid stays empty. |
+| A still is blurry or missing | Try another frame. YouTube provides three preset stills through undocumented image URLs. Some videos, especially upcoming streams, have limited imagery. |
+| A filter misses a channel | Use the displayed channel name. Handles match only when YouTube displays them. |
+| Changes after an update are missing | Reload Quietube on your browser’s extensions page, then refresh YouTube. |
+
+Quietube targets desktop home, search, subscriptions, and watch-page recommendation cards. YouTube layout changes can affect coverage. The Shorts player, player end screens, and mobile site are outside the current scope.
+
+## Contributing
+
+Clone the project and load the repository folder using the [installation steps](#install).
 
 ```sh
+git clone https://github.com/SauravChittal/quietube.git
+cd quietube
+```
+
+The content script in [content.js](content.js) handles YouTube cards and the custom feed. [shared.js](shared.js) contains settings defaults, filters, and ranking. The [popup](popup.html) saves preferences through [popup.js](popup.js).
+
+### Run the browser tests
+
+With Python 3 and Google Chrome installed, run the following in a virtual environment.
+
+```sh
+python -m pip install playwright
 python tests/integration.py
 ```
 
-For a manual live check, open home, search, and a watch page; scroll to load new cards, change thumbnail modes, try a title/channel filter, enable My feed, navigate to a topic search and back, clear the local pool, then pause the extension. Settings should update without a page refresh after initial installation.
+The suite uses headless Chrome, simulated YouTube pages, and mock extension storage. It covers still loading and fallback, filtering, feed picks, navigation, recycled cards, and popup settings. For Edge, set `QUIETUBE_BROWSER` to `msedge` before running the test.
 
-Platform references: [Chrome content scripts](https://developer.chrome.com/docs/extensions/reference/manifest/content-scripts), [Chrome storage](https://developer.chrome.com/docs/extensions/reference/api/storage). Generated stills use the commonly observed [YouTube frame image patterns](https://stackoverflow.com/questions/2068344/how-do-i-get-a-youtube-video-thumbnail-from-the-youtube-api/20542029).
+For layout changes, also check a live YouTube page. Scroll until new cards load, switch stills, navigate to a video and back, and pause the extension to check that the original layout returns.
+
+[Report a bug](https://github.com/SauravChittal/quietube/issues/new) with the browser version, affected page, Quietube settings, and steps to reproduce. For pull requests, describe the behavior change and how you verified it.

@@ -1,13 +1,8 @@
 """Browser-level checks against representative YouTube markup, without an account."""
-import json
+import os
 from pathlib import Path
-import sys
 
-try:
-    from playwright.sync_api import sync_playwright
-except ImportError:
-    sys.path.insert(0, '/tmp/assisted-app-playwright')
-    from playwright.sync_api import sync_playwright
+from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 MOCK = """() => {
@@ -32,7 +27,7 @@ def card(id, title, channel, short=False):
     return f'''<ytd-rich-item-renderer><ytd-thumbnail><a id="thumbnail" href="{href}"><yt-image style="display:block;width:320px;height:180px"><img src="https://i.ytimg.com/vi/{id}/hqdefault.jpg"></yt-image></a></ytd-thumbnail><a id="video-title" href="{href}">{title}</a><ytd-channel-name>{channel}</ytd-channel-name></ytd-rich-item-renderer>'''
 
 with sync_playwright() as p:
-    browser = p.chromium.launch(executable_path='/usr/bin/google-chrome', headless=True, args=['--no-sandbox'])
+    browser = p.chromium.launch(channel=os.getenv('QUIETUBE_BROWSER', 'chrome'), headless=True)
     page = browser.new_page(viewport={'width': 1280, 'height': 900})
     errors = []
     page.on('pageerror', lambda error: errors.append(str(error)))
@@ -147,6 +142,8 @@ with sync_playwright() as p:
     popup.add_init_script('(' + MOCK + ')()')
     popup.goto((ROOT / 'popup.html').as_uri())
     popup.wait_for_function('!document.querySelector("#enabled").disabled')
+    if os.getenv('QUIETUBE_SCREENSHOT'):
+        popup.locator('body').screenshot(path=os.environ['QUIETUBE_SCREENSHOT'])
     popup.select_option('#home', 'personal')
     popup.locator('#topics').fill('space, cooking')
     popup.wait_for_function('window.saved.topics === "space, cooking"')
@@ -155,7 +152,6 @@ with sync_playwright() as p:
     popup.locator('#enabled').uncheck()
     assert popup.locator('body').get_attribute('class') == 'paused'
     popup.locator('#enabled').check()
-    popup.screenshot(path=str(ROOT / 'preview.png'), full_page=True)
     assert not errors, errors
     browser.close()
     print('PASS: thumbnail fallback, local collection, topic ranking, filters, pause, recycled cards, clearing, SPA navigation, and popup settings')
